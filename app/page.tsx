@@ -1,15 +1,34 @@
-import Button from "@/components/ui/Button";
+"use client"
+
+import { useEffect, useState } from "react"
+import Link from "next/link"
 
 export default function Home() {
+  const [boards, setBoards] = useState<any[]>([])
+
+  useEffect(() => {
+    fetch("/api/boards")
+      .then(res => res.json())
+      .then(data => setBoards(data))
+  }, [])
+
   return (
-    <div className="flex flex-col items-center justify-center gap-6 min-h-[70vh]">
-      <h1 className="text-4xl font-bold">
-        Kanban project Management App
+    <div className="p-6">
+      <h1 className="text-3xl font-bold mb-6">
+        My Boards
       </h1>
 
-      <Button>
-        Get Started
-      </Button>
+      <div className="grid gap-4">
+        {boards.map(board => (
+          <Link
+            href={`/boards/${board.id}`}
+            key={board.id}
+            className="p-4 bg-black shadow rounded-lg block"
+          >
+            {board.title}
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }
