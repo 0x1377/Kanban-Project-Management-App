@@ -14,7 +14,7 @@ export default function Home() {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">
+      <h1 className="text-3xl  font-bold mb-6">
         My Boards
       </h1>
 
@@ -23,7 +23,7 @@ export default function Home() {
           <Link
             href={`/boards/${board.id}`}
             key={board.id}
-            className="p-4 bg-black shadow rounded-lg block"
+            className="p-4 bg-gray-800 shadow rounded-lg block"
           >
             {board.title}
           </Link>

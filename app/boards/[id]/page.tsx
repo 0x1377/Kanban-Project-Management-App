@@ -1,7 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
+import { DndContext } from "@dnd-kit/core"
+import { useDroppable } from "@dnd-kit/core"
+import { useDraggable } from "@dnd-kit/core"
 
 interface Board {
   id: string
@@ -24,6 +27,7 @@ export default function BoardPage() {
 
   const [board, setBoard] = useState<Board | null>(null)
   const [newListTitle, setNewListTitle] = useState("")
+
 
   useEffect(() => {
     fetch(`/api/boards`)
@@ -62,9 +66,31 @@ export default function BoardPage() {
     setBoard(updated)
   }
 
+  async function handleDragEnd(event: any) {
+    const { active, over } = event
+
+    if (!over) return
+
+    const cardId = active.id
+    const newListId = over.id
+
+    if (cardId == newListId) return
+    await fetch(`/api/cards/${cardId}/move`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        listId: newListId,
+      }),
+    })
+
+    refreshBoard()
+  }
+
   if (!board) return <div>Loading...</div>
 
   return (
+    <DndContext
+    onDragEnd={handleDragEnd}>
     <div className="p-6">
       <h1 className="text-3xl font-bold mb-6">
         {board.title}
@@ -72,28 +98,24 @@ export default function BoardPage() {
 
       <div className="flex gap-6 items-start">
         {board.lists.map((list) => (
-          <div
-            key={list.id}
-            className="bg-gray-500 p-4 rounded-lg w-64"
-            >
+          <DroppableList key={list.id} list={list}>
               <h2 className="font-semibold mb-4">
                 {list.title}
               </h2>
 
               {/* Existing Cards */}
               {list.cards.map(card => (
-                <div
-                  key={card.id}
-                  onClick={() => setSelectedCard(card)}
-                  className="bg-gray-800 p-2 rounded shadow mb-2 cursor-pointer hover:bg-gray-700"
-                  >
-                    {card.title}
-                  </div>
+                <DraggableCard 
+                  key={card.id} 
+                  card={card}
+                  onClick={setSelectedCard}
+                />
+                
               ))}
 
               {/* NEW: Add Card section */}
               <AddCardForm listId={list.id} onCardCreated={refreshBoard}/>
-            </div>
+            </DroppableList>
         ))}
 
         <div className="w-64">
@@ -119,6 +141,7 @@ export default function BoardPage() {
           onUpdated={refreshBoard}/>
       )}
     </div>
+    </DndContext>
   )
 }
 
@@ -216,6 +239,61 @@ function CardModal({
             </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+function DroppableList({ list, children }: any) {
+  const {setNodeRef } = useDroppable({
+    id: list.id,
+  })
+
+  return(
+    <div 
+      ref={setNodeRef}
+      className="bg-gray-700 p-4 rounded-lg w-64"
+    >
+      {children}
+    </div>
+  )
+}
+
+function DraggableCard({ card, onClick }: any ) {
+  const {attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: card.id,
+  })
+
+  const style: React.CSSProperties = {
+    transform: transform
+      ? `translate(${transform.x}px, ${transform.y}px)`
+      : undefined,
+      cursor: isDragging ? "grabbing" : "grab",
+  }
+ 
+  
+  
+  return (
+    <div 
+      ref={setNodeRef}
+      style={style}
+      className="bg-gray-800 p-2 rounded shadow mb-2 flex items-center justify-between"
+    >
+      {/* Click Area */}
+      <div 
+        onClick={() => onClick(card)}
+        className="flex-1 cursor pointer"
+      >
+        {card.title}
+      </div>
+      
+      {/* Drag Handle */}
+      <div 
+        {...listeners} 
+        {...attributes}
+        className="ml-2 cursor-grab text-gray-500 hover:text-white">
+          ☰
+        </div>
+
     </div>
   )
 }
