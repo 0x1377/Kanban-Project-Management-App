@@ -8,18 +8,16 @@ export default function Home() {
 
   useEffect(() => {
     fetch("/api/boards")
-      .then(res => res.json())
-      .then(data => setBoards(data))
+      .then((res) => res.json())
+      .then((data) => setBoards(data))
   }, [])
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl  font-bold mb-6">
-        My Boards
-      </h1>
+      <h1 className="text-3xl  font-bold mb-6">My Boards</h1>
 
       <div className="grid gap-4">
-        {boards.map(board => (
+        {boards.map((board) => (
           <Link
             href={`/boards/${board.id}`}
             key={board.id}

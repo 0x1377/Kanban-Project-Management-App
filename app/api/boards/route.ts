@@ -18,8 +18,12 @@ export async function GET() {
     include: {
       lists: {
         include: {
-          cards: true,
-        }
+          cards: {
+            orderBy: {
+              position: "asc",
+            },
+          },
+        },
       },
     },
   })

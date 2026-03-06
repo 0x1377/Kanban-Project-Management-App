@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma"
 
-
 export async function POST(req: Request) {
   const body = await req.json()
 
@@ -16,5 +15,5 @@ export async function POST(req: Request) {
 
 export async function GET() {
   const users = await prisma.user.findMany()
-  return Response.json( users )
+  return Response.json(users)
 }

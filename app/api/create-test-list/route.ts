@@ -11,7 +11,7 @@ export async function GET() {
     data: {
       title: "To Do",
       boardId: board.id,
-    }
+    },
   })
 
   return Response.json(list)
