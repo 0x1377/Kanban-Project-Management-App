@@ -2,17 +2,25 @@ import { prisma } from "@/lib/prisma"
 
 export async function PATCH(
   req: Request,
-  context: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await context.params
-  const body = await req.json()
+  const { id } = await params
+  const { listId } = await req.json()
 
-  const updated = await prisma.card.update({
+  const lastCard = await prisma.card.findFirst({
+    where: { listId },
+    orderBy: { position: "desc" },
+  })
+
+  const position = lastCard ? lastCard.position + 1 : 0
+
+  const card = await prisma.card.update({
     where: { id },
     data: {
-      listId: body.listId,
+      listId,
+      position,
     },
   })
 
-  return Response.json(updated)
+  return Response.json(card)
 }
